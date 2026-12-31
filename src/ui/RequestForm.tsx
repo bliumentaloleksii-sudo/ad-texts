@@ -1,28 +1,28 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { TONES, type AdRequest } from '../domain/generator'
 
-const EMPTY: AdRequest = { product: '', benefit: '', audience: '', tone: 'дружній', promo: '' }
+export const EMPTY_REQUEST: AdRequest = { product: '', benefit: '', audience: '', tone: 'дружній', promo: '' }
 
 interface Props {
-  initial?: AdRequest | undefined
-  onSubmit(request: AdRequest): void
+  request: AdRequest
+  onChange(request: AdRequest): void
+  onSubmit(): void
 }
 
-export function RequestForm({ initial, onSubmit }: Props) {
-  const [request, setRequest] = useState(initial ?? EMPTY)
+export function RequestForm({ request, onChange, onSubmit }: Props) {
   const [submitted, setSubmitted] = useState(false)
   const productRef = useRef<HTMLInputElement>(null)
   const benefitRef = useRef<HTMLInputElement>(null)
 
   const missing = (key: 'product' | 'benefit') => request[key].trim() === ''
-  const set = (patch: Partial<AdRequest>) => setRequest({ ...request, ...patch })
+  const set = (patch: Partial<AdRequest>) => onChange({ ...request, ...patch })
 
   function submit(event: FormEvent) {
     event.preventDefault()
     setSubmitted(true)
     if (missing('product')) return productRef.current?.focus()
     if (missing('benefit')) return benefitRef.current?.focus()
-    onSubmit(request)
+    onSubmit()
   }
 
   return (
